@@ -1,0 +1,86 @@
+---
+title: "Extensions and third-party KaTeX libraries"
+description: "Extend KaTeX with built-in extensions for auto-rendering and chemistry, or integrate with community libraries for React, Vue, iOS, Android, and more."
+---
+
+KaTeX's core rendering API is intentionally minimal, but a rich set of extensions and community libraries builds on top of it. The built-in extensions cover the most common integration patterns — automatically scanning the DOM, handling clipboard copy, and rendering chemistry notation. Beyond those, a broad ecosystem of third-party libraries wraps KaTeX for every major platform and framework.
+
+## Built-in extensions
+
+These extensions are maintained as part of the KaTeX project and are included in the standard distribution under `dist/contrib/`.
+
+<CardGroup cols={2}>
+  <Card title="Auto-render" icon="wand-magic-sparkles" href="/extensions/auto-render">
+    Scans the DOM and automatically renders all math delimiters it finds. The simplest way to add KaTeX to an existing page without calling `katex.render` manually on each element.
+  </Card>
+  <Card title="mhchem" icon="flask" href="/extensions/mhchem">
+    Adds support for the `\ce` and `\pu` commands from the mhchem LaTeX package, letting you write chemical equations and physical units with natural syntax.
+  </Card>
+  <Card title="copy-tex" icon="clipboard" href="/extensions/copy-tex">
+    Intercepts clipboard copy events on KaTeX-rendered elements and writes the original LaTeX source to the clipboard instead of the rendered HTML text.
+  </Card>
+  <Card title="math/tex script type" icon="code">
+    Automatically renders LaTeX math inside `<script type="math/tex">` tags, providing a migration path from older math rendering libraries that used this convention.
+  </Card>
+</CardGroup>
+
+## Third-party libraries
+
+These libraries are maintained by the community. Refer to each project's repository for installation instructions, version compatibility, and support.
+
+### AsciiMath
+
+To render math written in AsciiMath, first convert it to LaTeX, then pass the result to KaTeX.
+
+- [asciimath2tex](https://github.com/christianp/asciimath2tex) — Converts AsciiMath to TeX with KaTeX compatibility in mind.
+
+### Android
+
+- [KaTeXView](https://github.com/judemanutd/KaTeXView) — Android library that uses KaTeX for TeX math rendering inside a `WebView`.
+
+### Angular
+
+- [ng-katex](https://github.com/garciparedes/ng-katex) — Angular module for rendering math expressions with TeX syntax using KaTeX.
+
+### Canvas
+
+- [canvas-latex](https://github.com/CurriculumAssociates/canvas-latex) — Renders mathematical expressions on the HTML5 `<canvas>` element. Supports CreateJS and PIXI.
+
+### iOS
+
+- [KaTeX-iOS](https://github.com/ianarawjo/KaTeX-iOS) — iOS `UIView` subclass that renders TeX expressions with KaTeX.
+- [KatexUtils](https://cocoapods.org/pods/KatexUtils) — KaTeX solution for newer iOS versions with CocoaPods integration.
+
+### Jekyll
+
+- [JekTex](https://github.com/yagarea/jektex) — Fast, configurable Jekyll plugin that renders math using KaTeX. Compatible with GitHub Pages.
+
+### React
+
+- [react-latex](https://github.com/zzish/react-latex) — React component to render LaTeX strings using KaTeX.
+- [react-katex](https://github.com/talyssonoc/react-katex) — React components that typeset math expressions with KaTeX.
+
+### Ruby
+
+- [katex-ruby](https://github.com/glebm/katex-ruby) — Server-side KaTeX rendering for Ruby with integrations for Rails, Hanami, and Sprockets.
+
+### Rust
+
+- [katex-rs](https://github.com/xu-cheng/katex-rs) — Rust bindings for server-side KaTeX rendering.
+
+### Sphinx
+
+- [sphinxcontrib-katex](https://github.com/hagenw/sphinxcontrib-katex) — Sphinx extension to render math using KaTeX, with optional pre-rendering.
+
+### Vue
+
+- [vue-katex](https://github.com/lucpotage/vue-katex) — Vue plugin to render TeX expressions using KaTeX.
+
+### Web components
+
+- [katex-element](https://github.com/georges-gomes/katex-element) — KaTeX wrapped in a custom element. Use `<katex-element>` in any HTML without a framework.
+- [katex-expression](https://github.com/navsgh/katex-expression) — Web component built with Stencil that renders KaTeX expressions. Runs natively in all major browsers with polyfill loading only where needed.
+
+### WeChat Mini Program
+
+- [@rojer/katex-mini](https://github.com/rojer95/katex-mini) — KaTeX integration for WeChat Mini Programs.

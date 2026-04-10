@@ -1,0 +1,85 @@
+---
+title: "Copy-TeX: copy LaTeX source from rendered math"
+description: "Intercept copy events on KaTeX-rendered math so that the clipboard receives the original LaTeX source surrounded by delimiters, not the rendered HTML."
+---
+
+The Copy-TeX extension modifies copy/paste behavior in any browser that supports the [Clipboard API](https://developer.mozilla.org/en-US/docs/Web/API/ClipboardEvent). When a user selects and copies KaTeX-rendered math, the plain-text content of the clipboard is replaced with the original LaTeX source surrounded by delimiters — `$...$` for inline math and `$$...$$` for display math by default. The HTML content of the clipboard is left unchanged.
+
+If a selection includes only part of a KaTeX formula, the extension automatically extends the selection to cover the entire formula before copying.
+
+## Setup
+
+<Steps>
+  <Step title="Include KaTeX">
+    Add the KaTeX stylesheet and core script to your page:
+
+    ```html
+    <link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.45/dist/katex.min.css"
+      integrity="sha384-UA8juhPf75SzzAMA/4fo3yOU7sBJ0om7SCD2GHq0fZqZco6tr1UCV7nUbk9J90JM"
+      crossorigin="anonymous">
+    <script defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.45/dist/katex.min.js"
+      integrity="sha384-Tt7wBxLKwSzFVRET4O4U9H6v8MNaQ/CjN2FMP4xFm0ErrFu6aNqoonRVW5W40iGI"
+      crossorigin="anonymous"></script>
+    ```
+  </Step>
+  <Step title="Include the Copy-TeX extension">
+    Add the Copy-TeX script after KaTeX. The extension registers a `copy` event listener on the document automatically when the script loads — no function call required.
+
+    <CodeGroup>
+
+    ```html Script tag
+    <script
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.45/dist/contrib/copy-tex.min.js"
+      integrity="sha384-Pe2JWbaShhSRT0SESJ9XLPeAsi4yrNi7r/CiH0Coq7giBjK5a6Ae7XcybE8rNlQP"
+      crossorigin="anonymous"></script>
+    ```
+
+    ```html ESM module
+    <script type="module"
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.45/dist/contrib/copy-tex.mjs"
+      integrity="sha384-PTy3nbMSATx5Ifo/k1ErbnbMVEp3koLGaqTD+zBo5H0fPFue/mKr1M3//74Fu6Tf"
+      crossorigin="anonymous"></script>
+    ```
+
+    </CodeGroup>
+
+    <Note>
+      As of KaTeX 0.16.0 there is no corresponding CSS file for this extension.
+    </Note>
+  </Step>
+  <Step title="Render math on the page">
+    Render math with `katex.render` or the [auto-render extension](/extensions/auto-render). The Copy-TeX extension works with any KaTeX-rendered element — it reads the LaTeX source from the element's data attributes set during rendering.
+
+    ```html
+    <span id="formula"></span>
+    <script>
+      katex.render("c = \\pm\\sqrt{a^2 + b^2}", document.getElementById("formula"));
+    </script>
+    ```
+
+    Select the rendered formula and copy it. The clipboard text will be `$c = \pm\sqrt{a^2 + b^2}$`.
+  </Step>
+</Steps>
+
+## npm / bundler usage
+
+Import the extension to register the copy handler. No return value is used — the side effect of importing sets up the listener:
+
+```js
+import katex from 'katex';
+import 'katex/contrib/copy-tex';
+import 'katex/dist/katex.min.css';
+```
+
+## Custom copy handler
+
+If you need to modify the delimiter format or build a fully custom copy handler, copy `copy-tex.js` from the KaTeX distribution into your codebase and update its internal `require` call to reference the `katex2tex` conversion utility directly:
+
+```js
+// In your custom copy handler (adapted from copy-tex.js):
+const katex2tex = require('katex/contrib/copy-tex/katex2tex.js');
+```
+
+The `copyDelimiters` object inside `copy-tex.js` controls which delimiter strings wrap inline and display math in the clipboard — change these values in your copy to customize the output format without forking the full extension.

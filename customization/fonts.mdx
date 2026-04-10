@@ -1,0 +1,176 @@
+---
+title: "Customize KaTeX fonts and sizing"
+description: "Control KaTeX font size with CSS, select ttf, woff, or woff2 font formats, change the font file location, and explore all KaTeX font families."
+---
+
+KaTeX ships with a complete set of math fonts in three formats and exposes Sass variables that let you control font size, format selection, and file location without patching the library. Whether you're trimming bundle size, hosting fonts from a CDN, or adjusting how math scales relative to surrounding text, all of these are achievable through CSS overrides or a single `@use` rule.
+
+## Font size and scaling
+
+By default, KaTeX renders math at **1.21× the size** of the surrounding text. This enlargement makes superscripts and subscripts easier to read without disrupting the surrounding layout. You can override it with a CSS rule targeting the `.katex` class:
+
+```css
+.katex { font-size: 1.1em; }
+```
+
+### Absolute units
+
+KaTeX supports all TeX units, including absolute units like `cm` and `in`. These are scaled relative to the default TeX font size of 10pt, so `\kern1cm` produces the same result as `\kern2.845275em`. Because most browsers default to a larger font size than 10pt, a 1cm kern in KaTeX will typically appear larger than 1cm in browser units. The aspect ratio of constructs like `\rule{1cm}{1em}` matches LaTeX with a 10pt font.
+
+## Font formats
+
+KaTeX provides fonts in three formats:
+
+| Format | When it's used | Browser support |
+|--------|---------------|-----------------|
+| `woff2` | Modern browsers — smaller file size, faster load | [All modern browsers](https://caniuse.com/#feat=woff2) |
+| `woff` | Widest compatibility across modern browsers | [All modern browsers](https://caniuse.com/#feat=woff) |
+| `ttf` | Legacy browsers and local font installation | [Older browsers](https://caniuse.com/#feat=ttf) |
+
+KaTeX automatically includes only the formats required for the browsers listed in your [Browserslist config](https://github.com/browserslist/browserslist#queries). You can also force a format on or off explicitly.
+
+### Customizing included formats
+
+<Tabs>
+  <Tab title="Environment variable">
+    During the KaTeX build process, set `USE_TTF`, `USE_WOFF`, or `USE_WOFF2` to `"true"` or `"false"` to force a format to be included or excluded:
+
+    ```bash
+    USE_TTF=false USE_WOFF=false USE_WOFF2=true yarn build
+    ```
+  </Tab>
+  <Tab title="Sass override">
+    If you import KaTeX styles directly via Sass, pass variable overrides to the `@use` rule:
+
+    ```scss
+    @use 'node_modules/katex/src/styles/katex' with (
+      $use-ttf: false;
+      $use-woff: false;
+      $use-woff2: true;
+    );
+    ```
+
+    The variables are defined in `src/styles/fonts.scss` and default to `true` for all three formats.
+  </Tab>
+</Tabs>
+
+## Font file location
+
+By default, KaTeX expects its font files to be in a `fonts/` directory that is a sibling of `katex.min.css`. If you host fonts elsewhere — for example, from a CDN root or a different relative path — you need to tell KaTeX where to look.
+
+<CodeGroup>
+
+```js webpack.common.js
+// Find the sassVariables variable and prepend the $font-folder override.
+// Use a relative path (e.g. "../fonts") or absolute path (e.g. "/fonts").
+const fontLocation = "/fonts";
+sassVariables = `$font-folder: "${fontLocation}";\n` + sassVariables;
+```
+
+```scss katex-custom.scss
+@use 'node_modules/katex/src/styles/katex' with (
+  $font-folder: "path/to/fonts"
+);
+```
+
+</CodeGroup>
+
+After changing `webpack.common.js`, rebuild KaTeX with `yarn build` from the top-level directory and deploy the generated `dist/katex.min.css` alongside your fonts at the configured path.
+
+<Note>
+  The Sass `@use` approach lets you skip the rebuild step entirely. Import `src/styles/katex.scss` directly from your own stylesheet and pass `$font-folder` as a variable override.
+</Note>
+
+## KaTeX font families
+
+KaTeX defines the following font families, each serving a specific role in mathematical typesetting:
+
+| Family | CSS class examples | Usage |
+|--------|-------------------|-------|
+| `KaTeX_AMS` | `.amsrm`, `.mathbb`, `.textbb` | AMS symbols, blackboard bold |
+| `KaTeX_Caligraphic` | `.mathcal` | Calligraphic letters (`\mathcal`) |
+| `KaTeX_Fraktur` | `.mathfrak`, `.textfrak`, `.mathboldfrak` | Fraktur letters (`\mathfrak`) |
+| `KaTeX_Main` | `.textrm`, `.mathbf`, `.mathit`, `.mainrm` | Main roman text and math |
+| `KaTeX_Math` | `.mathnormal`, `.boldsymbol` | Default math italic |
+| `KaTeX_SansSerif` | `.textsf`, `.mathsf`, `.mathboldsf`, `.mathsfit` | Sans-serif text and math |
+| `KaTeX_Script` | `.mathscr`, `.textscr` | Script letters (`\mathscr`) |
+| `KaTeX_Size1`–`KaTeX_Size4` | `.delimsizing.size1`–`.size4` | Delimiter sizing variants |
+| `KaTeX_Typewriter` | `.texttt`, `.mathtt` | Typewriter/monospace (`\mathtt`) |
+
+All font faces are declared in `src/styles/fonts.scss` using the `font-face` mixin, which generates `@font-face` rules for each weight and style variant (Regular, Italic, Bold, BoldItalic) based on the active format variables.
+
+## CSS customization
+
+KaTeX's rendered output uses predictable class names that you can target with CSS.
+
+### Scrollable display equations
+
+To make wide display equations scroll horizontally instead of overflowing:
+
+```css
+.katex-display { overflow: auto hidden; }
+```
+
+### Line breaks in display math
+
+By default, KaTeX does not wrap display math. To allow line breaks (unlike LaTeX):
+
+```css
+.katex-display > .katex { white-space: normal; }
+/* Add space between broken lines: */
+.katex-display > .base { margin: 0.25em 0; }
+/* Compensate by reducing space around display math: */
+.katex-display { margin: 0.5em 0; }
+```
+
+## Troubleshooting
+
+### Verifying the stylesheet is loaded
+
+To confirm that `katex.css` is properly loaded and its version matches the JavaScript, add the following snippet anywhere in the page. If the stylesheet is loaded correctly, the span will display the KaTeX CSS version. If not, it will display "The KaTeX stylesheet is not loaded!".
+
+```html
+<style>
+  .katex-version { display: none; }
+  .katex-version::after { content: "0.10.2 or earlier"; }
+</style>
+<span class="katex">
+  <span class="katex-mathml">The KaTeX stylesheet is not loaded!</span>
+  <span class="katex-version rule">KaTeX stylesheet version: </span>
+</span>
+```
+
+The version reported by `.katex-version::after` must match `katex.version` from the JavaScript bundle.
+
+### Common rendering issues
+
+<AccordionGroup>
+  <Accordion title="Math renders incorrectly or layout is broken">
+    Ensure your HTML page includes `<!DOCTYPE html>` at the very top. Without it, the browser enters quirks mode and KaTeX may not render correctly. This applies even inside `<iframe>` elements, which do not inherit the parent document's doctype.
+  </Accordion>
+  <Accordion title="Primes disappear or render as curly quotes">
+    Some Markdown processors (including Jekyll and GitHub Pages) enable "smart quotes", converting straight apostrophes `'` to curly quotes `'`. This breaks expressions like `f'`. Work around it by defining a macro that restores the straight quote:
+
+    ```js
+    katex.render("f'", element, {
+      macros: { "'": "'" }
+    });
+    ```
+  </Accordion>
+  <Accordion title="Fraction rows are too close together in aligned environments">
+    KaTeX follows LaTeX spacing for `aligned` and `matrix` environments, which differs from MathJax. To add extra space between rows containing fractions, use an explicit distance in the line separator:
+
+    ```latex
+    \begin{aligned}
+      \frac{a}{b} \\[0.1em]
+      \frac{c}{d}
+    \end{aligned}
+    ```
+  </Accordion>
+  <Accordion title="\color behaves differently than MathJax">
+    KaTeX's default `\color` behavior matches LaTeX — it acts as a switch (`\color{blue} hello`). MathJax by default treats `\color` like `\textcolor` (`\color{blue}{hello}`). To restore MathJax's behavior, set `colorIsTextColor: true` in your rendering options.
+  </Accordion>
+  <Accordion title="MathJax \class, \cssId, \style commands not recognized">
+    KaTeX uses different command names for HTML manipulation to avoid ambiguity. Use `\htmlClass` instead of `\class`, `\htmlId` instead of `\cssId`, and `\htmlStyle` instead of `\style`. These require `trust: true` to be enabled.
+  </Accordion>
+</AccordionGroup>

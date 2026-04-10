@@ -1,0 +1,78 @@
+---
+title: "KaTeX: Fast math typesetting for the web"
+description: "KaTeX is a fast, self-contained JavaScript library for rendering LaTeX math in the browser and on the server. Zero dependencies, server-side rendering support."
+---
+
+KaTeX is a fast, easy-to-use JavaScript library for TeX math rendering on the web. It renders math synchronously — no page reflow, no layout shifts — and produces identical output whether running in the browser or on the server via Node.js. With zero runtime dependencies and broad LaTeX support, KaTeX is the simplest way to add publication-quality math to any web project.
+
+<CardGroup cols={2}>
+  <Card title="Browser quickstart" icon="globe" href="/getting-started/browser">
+    Add KaTeX to any HTML page via CDN or bundle it with your project
+  </Card>
+  <Card title="Node.js usage" icon="server" href="/getting-started/node">
+    Install via npm and render math server-side for any JavaScript environment
+  </Card>
+  <Card title="API reference" icon="code" href="/api/api">
+    Explore `katex.render` and `katex.renderToString` with full type signatures
+  </Card>
+  <Card title="Configuration options" icon="sliders" href="/api/options">
+    Customize display mode, error handling, macros, trust settings, and more
+  </Card>
+  <Card title="Auto-render extension" icon="wand-magic-sparkles" href="/extensions/auto-render">
+    Automatically render all math expressions on a page without manual calls
+  </Card>
+  <Card title="Supported functions" icon="sigma" href="/reference/supported">
+    Browse the full list of LaTeX functions and environments supported by KaTeX
+  </Card>
+</CardGroup>
+
+## Why KaTeX?
+
+<CardGroup cols={2}>
+  <Card title="Synchronous rendering" icon="bolt">
+    KaTeX renders math synchronously, so there's no flash of unstyled content and no page reflow after the initial paint.
+  </Card>
+  <Card title="Server-side rendering" icon="circle-nodes">
+    Generate identical HTML output in Node.js and send it to the client — no JavaScript required in the browser for pre-rendered pages.
+  </Card>
+  <Card title="Zero dependencies" icon="box">
+    KaTeX ships with no runtime dependencies, making it easy to bundle and deploy anywhere without version conflicts.
+  </Card>
+  <Card title="Print quality" icon="print">
+    Layout is based on Donald Knuth's TeX — the gold standard for mathematical typesetting — so output looks great on screen and in print.
+  </Card>
+</CardGroup>
+
+## Get started in minutes
+
+<Steps>
+  <Step title="Include KaTeX via CDN">
+    Add the KaTeX stylesheet and script to your HTML page:
+
+    ```html
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.45/dist/katex.min.css" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.45/dist/katex.min.js" crossorigin="anonymous"></script>
+    ```
+  </Step>
+  <Step title="Render your first expression">
+    Call `katex.render` with a LaTeX expression and a DOM element:
+
+    ```js
+    katex.render("c = \\pm\\sqrt{a^2 + b^2}", document.getElementById("math"), {
+      throwOnError: false
+    });
+    ```
+  </Step>
+  <Step title="Or auto-render all math on the page">
+    Include the auto-render extension to find and render all math delimiters automatically:
+
+    ```html
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.45/dist/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body);"></script>
+    ```
+  </Step>
+</Steps>
+
+<Note>
+  KaTeX requires the HTML5 doctype (`<!DOCTYPE html>`). Without it, KaTeX may not render properly.
+</Note>

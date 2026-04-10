@@ -1,0 +1,59 @@
+---
+title: "Handle KaTeX parse errors gracefully"
+description: "How to catch ParseError exceptions, use throwOnError: false for inline error display, and safely escape error messages to prevent XSS attacks in HTML output."
+---
+
+When KaTeX encounters invalid or unsupported LaTeX, it throws a `katex.ParseError`. By default (`throwOnError: true`), any call to `katex.render` or `katex.renderToString` with invalid input will throw this exception. You can handle it explicitly with a `try`/`catch` block, or suppress it entirely using the `throwOnError: false` option.
+
+## The `ParseError` class
+
+`katex.ParseError` is a subclass of `Error` thrown when KaTeX cannot parse the given expression. The `message` property includes a snippet of the original LaTeX source, which means it must be escaped before being inserted into HTML.
+
+```ts
+class ParseError implements Error {
+    name: "ParseError";
+    position: number;
+    length: number;
+    rawMessage: string;
+    message: string;
+}
+```
+
+Use `instanceof katex.ParseError` to distinguish a LaTeX syntax error from an unexpected JavaScript error — and re-throw anything else.
+
+## Catching `ParseError` with try/catch
+
+The following pattern catches parse errors, escapes the error message and the original LaTeX source, and renders them as safe HTML. Any non-`ParseError` exception is re-thrown.
+
+```js
+try {
+    var html = katex.renderToString(texString);
+    // '<span class="katex">...</span>'
+} catch (e) {
+    if (e instanceof katex.ParseError) {
+        // KaTeX can't parse the expression
+        html = ("Error in LaTeX '" + texString + "': " + e.message)
+            .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    } else {
+        throw e;  // other error
+    }
+}
+```
+
+<Warning>
+  The `e.message` string contains raw LaTeX source code, which may include `<`, `>`, and `&` characters. Always escape these before inserting the message into HTML — failure to do so opens a `<script>` injection vulnerability if your LaTeX input comes from untrusted users. Convert `&` to `&amp;`, `<` to `&lt;`, and `>` to `&gt;`, or use a utility like `_.escape`.
+</Warning>
+
+## Using `throwOnError: false`
+
+As an alternative to `try`/`catch`, set `throwOnError: false` to suppress exceptions entirely. KaTeX will render invalid LaTeX as its source code with hover text showing the error message, colored in `errorColor` (default: `#cc0000`).
+
+```js
+katex.render("c = \\pm\\sqrt{a^2 + b^2}", element, {
+    throwOnError: false
+});
+```
+
+This is the simplest approach for cases where you want to display a best-effort rendering rather than an error page. The error message is shown only as tooltip text on hover and is not inserted into the DOM as raw HTML, so there is no escaping requirement when using this mode.
+
+See [`throwOnError`](/api/options#error-handling) and [`errorColor`](/api/options#error-handling) in the options reference for more detail.

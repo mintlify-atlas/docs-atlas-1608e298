@@ -1,0 +1,560 @@
+---
+title: "Supported LaTeX functions in KaTeX"
+description: "Categorized reference of all LaTeX commands, environments, and notation supported by KaTeX — from accents and operators to relations, macros, and Unicode."
+---
+
+KaTeX supports a broad subset of LaTeX math commands. This page organizes them into functional categories so you can quickly locate what you need. Each section describes what is available and shows representative examples. For an alphabetical listing of every command — including unsupported ones — see the [support table](/reference/support-table).
+
+<Note>
+The auto-render extension will render `equation`, `align`, `alignat`, `gather`, `CD`, and their starred variants even when they are **not** wrapped in math delimiters such as `$$…$$`. These environments are display-mode only. Environments such as `gathered`, `aligned`, and `alignedat` must be inside math delimiters to be picked up by auto-render.
+</Note>
+
+<AccordionGroup>
+
+<Accordion title="Accents">
+KaTeX supports both math-mode and text-mode accents. Math-mode accents are placed over a single character or a group, while text-mode accents (used inside `\text{…}`) use a different set of commands.
+
+**Math-mode accents** include single-character shorthand and named commands:
+
+```latex
+a'          % prime shorthand
+\acute{a}   % named acute accent
+\bar{y}     % bar over character
+\hat{\theta}
+\tilde{a}
+\vec{F}
+\dot{a}   \ddot{a}   \dddot{a}   \ddddot{a}
+\widehat{ac}   \widetilde{ac}   \widecheck{ac}
+```
+
+Wide accents that stretch over multiple tokens:
+
+```latex
+\overline{AB}      \underline{AB}
+\overleftarrow{AB} \overrightarrow{AB}
+\overleftrightarrow{AB}
+\overbrace{AB}     \underbrace{AB}
+\overbracket{AB}   \underbracket{AB}
+\overgroup{AB}     \undergroup{AB}
+\overlinesegment{AB}
+\Overrightarrow{AB}
+\overleftharpoon{ac}  \overrightharpoon{ac}
+```
+
+**Text-mode accents** (inside `\text{…}`):
+
+```latex
+\'{a}  \`{a}  \^{a}  \~{a}  \={a}  \u{a}
+\.{a}  \"{a}  \r{a}  \H{a}  \v{a}
+```
+</Accordion>
+
+<Accordion title="Delimiters">
+KaTeX supports a wide range of bracket, fence, and arrow delimiters. You can use them as literals or via `\left`/`\right` for automatic sizing.
+
+Common delimiters:
+
+```latex
+( )   [ ]   \{ \}   | \|
+\langle \rangle   \lfloor \rfloor   \lceil \rceil
+\llbracket \rrbracket   \lBrace \rBrace
+\lgroup \rgroup   \lmoustache \rmoustache
+\ulcorner \urcorner   \llcorner \lrcorner
+\uparrow   \downarrow   \updownarrow
+\Uparrow   \Downarrow   \Updownarrow
+```
+
+Automatic and manual sizing:
+
+```latex
+\left(\LARGE{AB}\right)
+
+% Manual sizes — small to large:
+( \big( \Big( \bigg( \Bigg(
+```
+
+Size modifiers: `\left`, `\middle`, `\right`, `\big`, `\Big`, `\bigg`, `\Bigg` and their `l`/`m`/`r` variants (e.g. `\bigl`, `\bigm`, `\bigr`).
+</Accordion>
+
+<Accordion title="Environments">
+KaTeX supports matrix, alignment, case, and commutative-diagram environments.
+
+**Matrix environments** — each variant uses a different surrounding delimiter:
+
+```latex
+\begin{matrix} a & b \\ c & d \end{matrix}     % no delimiters
+\begin{pmatrix} a & b \\ c & d \end{pmatrix}    % ( )
+\begin{bmatrix} a & b \\ c & d \end{bmatrix}    % [ ]
+\begin{Bmatrix} a & b \\ c & d \end{Bmatrix}    % { }
+\begin{vmatrix} a & b \\ c & d \end{vmatrix}    % | |
+\begin{Vmatrix} a & b \\ c & d \end{Vmatrix}    % ‖ ‖
+\begin{smallmatrix} a & b \\ c & d \end{smallmatrix}
+```
+
+Starred variants (`matrix*`, `pmatrix*`, etc.) accept an optional column-alignment argument, e.g. `\begin{bmatrix*}[r]`.
+
+**Array and cases:**
+
+```latex
+\begin{array}{cc} a & b \\ c & d \end{array}
+\begin{cases} a & \text{if } b \\ c & \text{if } d \end{cases}
+\begin{rcases} a & \text{if } b \\ c & \text{if } d \end{rcases}
+```
+
+`{array}` supports `|` and `:` column separators. `\hline` and `\hdashline` draw horizontal rules.
+
+**Alignment environments** (rendered in display mode by auto-render):
+
+```latex
+\begin{align}
+  a &= b + c \\
+  d + e &= f
+\end{align}
+
+\begin{alignat}{2}
+  10&x + &3&y = 2 \\
+   3&x + &13&y = 4
+\end{alignat}
+
+\begin{gather}
+  a = b \\
+  e = b + c
+\end{gather}
+
+\begin{equation}
+  \begin{split}
+    a &= b + c \\
+      &= e + f
+  \end{split}
+\end{equation}
+```
+
+Starred variants (`align*`, `gather*`, `alignat*`, `equation*`) suppress automatic numbering. `\nonumber` or `\notag` suppresses numbering for an individual row.
+
+**Commutative diagrams:**
+
+```latex
+\begin{CD}
+  A @>a>> B \\
+  @VbVV   @AAcA \\
+  C @=    D
+\end{CD}
+```
+
+**Other variants:** `darray`, `dcases`, `drcases` apply `displaystyle`; `gathered`, `aligned`, `alignedat` do not need display mode and have no automatic numbering.
+
+Acceptable line separators: `\\`, `\cr`, `\\[distance]`, `\cr[distance]`. Distance can use any [KaTeX unit](#units).
+
+`\tag` can be applied to individual rows of top-level `align`, `align*`, `alignat`, `alignat*`, `gather`, and `gather*` environments.
+</Accordion>
+
+<Accordion title="HTML Extension Commands">
+These commands embed raw HTML into the rendered output. Because they can be dangerous for untrusted input, they are **disabled by default**. Attempting to use them without the appropriate options renders the command name in red.
+
+To enable them, pass `trust: true` in the KaTeX rendering options. You can also selectively trust individual commands or specific URLs via a function-valued `trust` option. Additionally, HTML extension commands (`\htmlId`, `\htmlClass`, `\htmlStyle`, `\htmlData`) require loosening the `strict` option for `htmlExtension`.
+
+```latex
+\href{https://katex.org/}{\KaTeX}
+\url{https://katex.org/}
+\includegraphics[height=0.8em, totalheight=0.9em, width=0.9em, alt=logo]{https://example.com/img.png}
+\htmlId{bar}{x}
+\htmlClass{foo}{x}
+\htmlStyle{color: red;}{x}
+\htmlData{foo=a, bar=b}{x}
+```
+
+`\includegraphics` accepts `height`, `width`, `totalheight`, and `alt` in its first argument. `height` is required.
+</Accordion>
+
+<Accordion title="Letters and Unicode">
+**Greek letters** — uppercase and lowercase, plus variant forms:
+
+```latex
+\Alpha  \Beta  \Gamma  \Delta  \Epsilon  \Zeta  \Eta  \Theta
+\Iota   \Kappa \Lambda \Mu     \Nu       \Xi    \Pi   \Rho
+\Sigma  \Tau   \Upsilon \Phi   \Chi      \Psi   \Omega
+
+\alpha  \beta  \gamma  \delta  \epsilon  \zeta  \eta  \theta
+\iota   \kappa \lambda \mu     \nu       \xi    \pi   \rho
+\sigma  \tau   \upsilon \phi   \chi      \psi   \omega
+
+% Variant forms:
+\varepsilon  \varkappa  \vartheta  \varpi  \varrho  \varsigma  \varphi
+\varGamma    \varDelta  \varTheta  \varLambda \varXi \varPi
+\varSigma    \varUpsilon \varPhi   \varPsi \varOmega
+\digamma     \thetasym
+```
+
+Greek letters can also be input directly as Unicode characters.
+
+**Other letters:**
+
+```latex
+\aleph  \beth  \gimel  \daleth  \eth
+\imath  \jmath  \ell  \hbar  \hslash
+\nabla  \partial  \Im  \Re  \wp
+\Bbbk  \N  \R  \Z  \Complex  \Reals
+```
+
+**Unicode mathematical alphanumeric symbols** — KaTeX accepts Unicode characters from the Mathematical Alphanumeric Symbols block directly in input. These cover Bold, Italic, Bold Italic, Script, Fraktur, Double-struck, Sans-serif, Monospace, and their combinations.
+
+**Unicode subscripts and superscripts** — Math-mode Unicode sub/superscript characters render as if written in a regular subscript or superscript. For example, `A²⁺³` renders identically to `A^{2+3}`.
+
+**Fallback scripts** — Armenian, Brahmic, Georgian, Chinese, Japanese, and Korean glyphs are accepted in text mode and rendered from system fonts. CSS classes `.latin_fallback`, `.cyrillic_fallback`, `.brahmic_fallback`, `.georgian_fallback`, `.cjk_fallback`, and `.hangul_fallback` can provide custom fallback fonts.
+
+**Arbitrary characters** via `\char`:
+
+```latex
+\char"263a   % renders ☺
+```
+</Accordion>
+
+<Accordion title="Layout">
+**Annotation** — commands for marking up and boxing expressions:
+
+```latex
+\cancel{5}           \bcancel{5}           \xcancel{ABC}
+\text{\sout{abc}}    % strikethrough in text mode
+\overbrace{a+b+c}^{\text{note}}
+\underbrace{a+b+c}_{\text{note}}
+\overbracket{a+b+c}^{\text{note}}
+\underbracket{a+b+c}_{\text{note}}
+\boxed{\pi=\frac c d}
+\not =
+\tag{hi} x+y^{2x}   % equation tag (right-aligned by default)
+\tag*{hi} x+y^{2x}  % tag without parentheses
+\phase{-78^\circ}
+```
+
+**Line breaks** — KaTeX 0.10.0+ inserts automatic line breaks in inline math after relations or binary operators. Suppress with `\nobreak` or by wrapping in braces `{F=ma}`. Use `\allowbreak` to permit breaks at other positions.
+
+Hard line breaks: `\\` and `\newline`. In display math, KaTeX does not insert automatic line breaks; display math hard line breaks are ignored when `strict: true`.
+
+**Vertical layout:**
+
+```latex
+x_n         e^x         _u^o
+\stackrel{!}{=}     \overset{!}{=}      \underset{!}{=}
+a \atop b
+\substack{0<i<m \\ 0<j<n}
+a\raisebox{0.25em}{$b$}c
+\vcenter{\hbox{$\frac{\frac a b}c$}}
+```
+
+`\raisebox` and `\hbox` place their argument in text mode; nest `$…$` inside to raise math content.
+
+**Overlap and spacing:**
+
+```latex
+{=}\mathllap{/\,}       \mathrlap{\,/}{=}
+\mathclap{1\le i\le j\le n}
+\left(x^{\smash{2}}\right)    \sqrt{\smash[b]{y}}
+\llap{…}   \rlap{…}   \clap{…}    % text only
+```
+
+**Spacing commands:**
+
+| Command | Space |
+|---|---|
+| `\,` or `\thinspace` | ³⁄₁₈ em |
+| `\:` or `\medspace` | ⁴⁄₁₈ em |
+| `\;` or `\thickspace` | ⁵⁄₁₈ em |
+| `\enspace` | ½ em |
+| `\quad` | 1 em |
+| `\qquad` | 2 em |
+| `\!` or `\negthinspace` | −³⁄₁₈ em |
+| `\kern{distance}` | custom width |
+| `\phantom{content}` | width + height of content |
+| `\hphantom{content}` | width of content |
+| `\vphantom{content}` | height of content |
+</Accordion>
+
+<Accordion title="Logic and Set Theory">
+```latex
+\forall   \exists   \nexists
+\in       \isin     \notin
+\subset   \supset   \mid
+\land     \lor      \ni     \notni
+\complement  \therefore  \because
+\mapsto   \to       \gets   \leftrightarrow
+\implies  \impliedby  \iff
+\neg  % also \lnot
+\emptyset  \varnothing
+\Set{ x | x < \frac 1 2 }
+\set{x | x < 5}
+```
+
+Many of these symbols can also be input directly as Unicode: `∀ ∴ ∁ ∵ ∃ ∣ ∈ ∉ ∋ ⊂ ⊃ ∧ ∨ ↦ → ← ↔ ¬` and the blackboard bold number sets `ℂ ℍ ℕ ℙ ℚ ℝ`.
+</Accordion>
+
+<Accordion title="Macros">
+KaTeX supports user-defined macros with up to nine arguments (`#1` through `#9`).
+
+```latex
+\def\foo{x^2} \foo + \foo
+\gdef\foo#1{#1^2} \foo{y} + \foo{y}
+\edef\macroname#1#2{definition to be expanded}
+\xdef\macroname#1#2{definition to be expanded}
+\let\foo=\bar
+\futurelet\foo\bar x
+\global\def\macroname#1#2{definition}
+\newcommand\macroname[numargs]{definition}
+\renewcommand\macroname[numargs]{definition}
+\providecommand\macroname[numargs]{definition}
+```
+
+Macros defined with `\gdef`, `\xdef`, `\global\def`, `\global\edef`, `\global\let`, and `\global\futurelet` persist between math expressions (unless macro persistence is disabled for security reasons).
+
+KaTeX has no `\par`, so all macros are long by default and `\long` is ignored.
+
+Macros can also be defined in the KaTeX rendering options via the `macros` option.
+
+Available utility functions inside macros: `\char`, `\mathchoice`, `\TextOrMath`, `\@ifstar`, `\@ifnextchar`, `\@firstoftwo`, `\@secondoftwo`, `\relax`, `\expandafter`, `\noexpand`. The `@` character is valid in command names as if `\makeatletter` were in effect.
+</Accordion>
+
+<Accordion title="Operators">
+**Big operators** — take limits above/below in display mode:
+
+```latex
+\sum   \prod   \coprod   \int   \iint   \iiint
+\oint  \oiint  \oiiint   \intop \smallint
+\bigotimes \bigoplus \bigodot \biguplus \bigsqcup
+\bigvee    \bigwedge  \bigcap  \bigcup
+```
+
+Direct Unicode input is also accepted: `∫ ∬ ∭ ∮ ∏ ∐ ∑ ⋀ ⋁ ⋂ ⋃ ⨀ ⨁ ⨂ ⨄ ⨆`.
+
+**Binary operators:**
+
+```latex
++ - / * \cdot \circ \bullet \times \div
+\pm   \mp   \amalg   \ast   \And
+\oplus \ominus \otimes \oslash \odot
+\cup  \cap   \Cup  \Cap  \sqcup  \sqcap
+\vee  \wedge  \land \lor  \setminus
+\ltimes \rtimes \bowtie \wr
+\boxplus \boxminus \boxtimes \boxdot
+\bmod  \mod  \pmod  \pod
+```
+
+**Fractions and binomials:**
+
+```latex
+\frac{a}{b}   \tfrac{a}{b}   \dfrac{a}{b}
+{a \over b}   \cfrac{a}{1 + \cfrac{1}{b}}
+\genfrac ( ] {2pt}{1}a{a+1}   {a \above{2pt} b+1}
+\binom{n}{k}  \dbinom{n}{k}  \tbinom{n}{k}
+{n \choose k}  {n\brace k}  {n\brack k}
+```
+
+**Math operators** (standard named functions):
+
+```latex
+\arcsin  \arccos  \arctan  \sin  \cos  \tan
+\sinh    \cosh    \tanh    \sec  \csc  \cot
+\exp     \log     \ln      \lg   \ker  \dim
+\det     \gcd     \inf     \sup  \max  \min
+\lim     \liminf  \limsup  \argmax \argmin \Pr
+\operatorname{f}       % custom operator name
+\operatorname*{f}      % custom operator with limits
+```
+
+**Square root:**
+
+```latex
+\sqrt{x}
+\sqrt[3]{x}   % nth root
+```
+</Accordion>
+
+<Accordion title="Relations">
+KaTeX provides a comprehensive set of relations, negated relations, arrows, and extensible arrows.
+
+**Standard relations** (a representative selection):
+
+```latex
+=  <  >  :
+\approx    \asymp     \cong      \equiv
+\geq  \leq  \geqq  \leqq  \geqslant  \leqslant
+\gg   \ll   \ggg  \lll
+\sim  \simeq  \propto  \perp  \parallel
+\prec \succ  \preceq \succeq
+\subset \supset \subseteq \supseteq
+\sqsubset \sqsupset \sqsubseteq \sqsupseteq
+\in   \ni    \mid    \models   \vdash  \vDash
+\coloneqq  \Coloneqq  \dblcolon   % colonequals variants
+\stackrel{!}{=}
+```
+
+**Negated relations:**
+
+```latex
+\ne   \neq   \not =
+\nless   \ngtr    \nleq    \ngeq
+\nprec   \nsucc   \nsim    \ncong
+\nsubseteq  \nsupseteq
+\nvdash  \nvDash  \nVdash  \nVDash
+```
+
+**Arrows:**
+
+```latex
+\leftarrow   \rightarrow  \leftrightarrow
+\Leftarrow   \Rightarrow  \Leftrightarrow
+\longleftarrow   \longrightarrow  \longleftrightarrow
+\uparrow     \downarrow   \updownarrow
+\nearrow     \searrow     \swarrow   \nwarrow
+\hookleftarrow  \hookrightarrow
+\mapsto      \longmapsto
+\to  \gets  \iff  \implies  \impliedby
+\twoheadleftarrow   \twoheadrightarrow
+\leftarrowtail      \rightarrowtail
+\dashleftarrow      \dashrightarrow
+```
+
+Direct Unicode arrow input is accepted: `← ↑ → ↓ ↔ ↕ ↖ ↗ ↘ ↙` and many more.
+
+**Extensible arrows** — all accept an optional `[under]` argument and a required `{over}` argument:
+
+```latex
+\xleftarrow{abc}           \xrightarrow[under]{over}
+\xLeftarrow{abc}           \xRightarrow{abc}
+\xleftrightarrow{abc}      \xLeftrightarrow{abc}
+\xhookleftarrow{abc}       \xhookrightarrow{abc}
+\xtwoheadleftarrow{abc}    \xtwoheadrightarrow{abc}
+\xleftharpoonup{abc}       \xrightharpoonup{abc}
+\xleftharpoondown{abc}     \xrightharpoondown{abc}
+\xleftrightharpoons{abc}   \xrightleftharpoons{abc}
+\xtofrom{abc}              \xmapsto{abc}
+\xlongequal{abc}
+```
+</Accordion>
+
+<Accordion title="Special Notation">
+**Bra-ket notation** — for quantum mechanics expressions:
+
+```latex
+\bra{\phi}     \ket{\psi}     \braket{\phi|\psi}
+\Bra{\phi}     \Ket{\psi}
+\Braket{ \phi | \frac{\partial^2}{\partial t^2} | \psi }
+```
+
+`\bra`/`\ket` produce fixed-size delimiters; `\Bra`/`\Ket`/`\Braket` produce auto-sized delimiters.
+</Accordion>
+
+<Accordion title="Style, Color, Size, and Font">
+**Color:**
+
+```latex
+\color{blue} F=ma              % acts as a switch
+\textcolor{blue}{F=ma}         % scoped to argument
+\textcolor{#228B22}{F=ma}      % hex color
+\colorbox{aqua}{$F=ma$}
+\fcolorbox{red}{aqua}{$F=ma$}
+```
+
+KaTeX accepts all standard HTML predefined color names and RGB hex values (the `#` is optional before a six-digit spec).
+
+**Font commands:**
+
+```latex
+\mathrm{Ab0}    \textrm{Ab0}    \rm Ab0
+\mathbf{Ab0}    \textbf{Ab0}    \bf Ab0   \bold{Ab0}   \boldsymbol{Ab0}   \bm{Ab0}
+\mathit{Ab0}    \textit{Ab0}    \it Ab0
+\mathsf{Ab0}    \textsf{Ab0}    \sf Ab0   \mathsfit{Ab0}
+\mathtt{Ab0}    \texttt{Ab0}    \tt Ab0
+\mathbb{AB}     \Bbb{AB}
+\mathfrak{Ab0}  \frak{Ab0}
+\mathcal{AB0}   \cal AB0
+\mathscr{AB}
+\mathnormal{Ab0}  \textnormal{Ab0}  \text{Ab0}
+\emph{Ab0}
+```
+
+`\textXX` font variants can be stacked: `\textsf{\textbf{H}}`. The `\mathXX` variants do not stack. When KaTeX fonts lack a bold glyph, `\pmb` can simulate bold: `\pmb{\mu}`.
+
+**Class assignment** (changes spacing behavior):
+
+```latex
+\mathbin  \mathclose  \mathinner  \mathop
+\mathopen \mathord    \mathpunct  \mathrel
+```
+
+**Size:**
+
+```latex
+\tiny   \scriptsize  \footnotesize  \small
+\normalsize  \large  \Large  \LARGE  \huge  \Huge
+```
+
+**Style:**
+
+```latex
+\displaystyle\sum_{i=1}^n
+\textstyle\sum_{i=1}^n
+\scriptstyle x
+\scriptscriptstyle x
+\lim\limits_x       % force limits above/below
+\lim\nolimits_x     % force limits to the side
+\verb!x^2!
+```
+</Accordion>
+
+<Accordion title="Symbols and Punctuation">
+A broad set of miscellaneous symbols and punctuation is available:
+
+```latex
+% comment       \%      \#      \&      \_
+\dots   \cdots  \ddots  \ldots  \vdots
+\dotsb  \dotsc  \dotsi  \dotsm  \dotso  \sdot
+\mathellipsis
+
+\KaTeX  \LaTeX  \TeX
+\nabla  \infty  \infin  \checkmark
+\angle  \measuredangle  \sphericalangle
+\top    \bot    \Box    \square  \blacksquare
+\dag    \dagger \ddag   \ddagger \Dagger
+\star   \bigstar  \diamond  \Diamond  \lozenge  \blacklozenge
+\clubsuit    \clubs
+\diamondsuit \diamonds
+\heartsuit   \hearts
+\spadesuit   \spades
+\maltese     \minuso
+\triangle    \triangledown  \triangleleft  \triangleright
+\blacktriangle  \blacktriangledown  \blacktriangleleft  \blacktriangleright
+\bigtriangleup  \bigtriangledown
+\degree  \mho  \diagup  \diagdown
+\flat    \natural  \sharp
+\pounds  \mathsterling  \yen
+\copyright  \circledR  \circledS
+\surd   \prime  \backprime
+\colon  \backslash
+```
+
+Many of these have direct Unicode equivalents: `§ ¶ $ £ ¥ ∇ ∞ · ∠ ∡ ∢ ♠ ♡ ♢ ♣ ♭ ♮ ♯ ✓`.
+</Accordion>
+
+<Accordion title="Units">
+KaTeX units are proportioned as in TeX and are **different from CSS units**.
+
+| KaTeX unit | Value |
+|---|---|
+| `em` | CSS em |
+| `ex` | CSS ex |
+| `mu` | 1/18 CSS em |
+| `pt` | 1/72.27 inch × F × G |
+| `mm` | 1 mm × F × G |
+| `cm` | 1 cm × F × G |
+| `in` | 1 inch × F × G |
+| `bp` | 1/72 inch × F × G |
+| `pc` | 12 KaTeX pt |
+| `dd` | 1238/1157 KaTeX pt |
+| `cc` | 14856/1157 KaTeX pt |
+| `sp` | 1/65536 KaTeX pt |
+
+Where **F** = (surrounding HTML font size) / (10 pt) and **G** = 1.21 by default (because KaTeX font-size is 1.21× the surrounding font size). The G value can be overridden via CSS.
+
+`\kern`, `\mkern`, `\mskip`, and `\hspace` accept unbraced distances, e.g. `\kern1em`. `\mkern` and `\mskip` only work in math mode and produce a warning for any unit other than `mu`.
+</Accordion>
+
+</AccordionGroup>

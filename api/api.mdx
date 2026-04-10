@@ -1,0 +1,144 @@
+---
+title: "KaTeX JavaScript API reference"
+description: "Complete reference for katex.render, katex.renderToString, and ParseError — the public functions for rendering LaTeX expressions in browsers and on servers."
+---
+
+KaTeX exposes two public rendering functions and a `ParseError` class. Use `katex.render` to render directly into a DOM element in the browser, and `katex.renderToString` to produce an HTML string for server-side rendering or templating. Both functions accept an optional [options object](/api/options) as their last argument.
+
+## `katex.render`
+
+Parses a LaTeX expression and appends the rendered output as a child of the given DOM element. The element's existing content is cleared before rendering.
+
+```ts
+function render(
+  expression: string,
+  element: HTMLElement,
+  options?: KatexOptions,
+): void
+```
+
+<ParamField path="expression" type="string" required>
+  A LaTeX expression to render, for example `"c = \\pm\\sqrt{a^2 + b^2}"`.
+</ParamField>
+
+<ParamField path="element" type="HTMLElement" required>
+  A DOM element to render into. Its existing content is replaced.
+</ParamField>
+
+<ParamField path="options" type="KatexOptions">
+  An optional [options object](/api/options). See [rendering options](/api/options) for all available fields.
+</ParamField>
+
+<Tabs>
+  <Tab title="Escaped string">
+    ```js
+    katex.render("c = \\pm\\sqrt{a^2 + b^2}", element, {
+        throwOnError: false
+    });
+    ```
+  </Tab>
+  <Tab title="String.raw">
+    Use [`String.raw`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/raw) to avoid doubling backslashes. Note that escaping `${` and backticks is not possible inside a `String.raw` template literal.
+
+    ```js
+    katex.render(String.raw`c = \pm\sqrt{a^2 + b^2}`, element, {
+        throwOnError: false
+    });
+    ```
+  </Tab>
+</Tabs>
+
+## `katex.renderToString`
+
+Parses a LaTeX expression and returns an HTML string of the rendered math. Use this for server-side rendering or when you need to insert KaTeX output into a template.
+
+```ts
+function renderToString(
+  expression: string,
+  options?: KatexOptions,
+): string
+```
+
+<ParamField path="expression" type="string" required>
+  A LaTeX expression to render.
+</ParamField>
+
+<ParamField path="options" type="KatexOptions">
+  An optional [options object](/api/options).
+</ParamField>
+
+The function returns a `string` containing a `<span class="katex">...</span>` element with the rendered math.
+
+<Tabs>
+  <Tab title="Server-side (Node.js)">
+    ```js
+    var html = katex.renderToString("c = \\pm\\sqrt{a^2 + b^2}", {
+        throwOnError: false
+    });
+    // '<span class="katex">...</span>'
+    ```
+  </Tab>
+  <Tab title="In-browser string">
+    ```js
+    var html = katex.renderToString(String.raw`c = \pm\sqrt{a^2 + b^2}`, {
+        throwOnError: false
+    });
+    document.getElementById("output").innerHTML = html;
+    ```
+  </Tab>
+</Tabs>
+
+## `katex.ParseError`
+
+When `throwOnError` is `true` (the default) and KaTeX encounters invalid or unsupported LaTeX, both rendering functions throw an instance of `katex.ParseError`.
+
+```ts
+class ParseError implements Error {
+    constructor(message: string, token?: object);
+    name: "ParseError";
+    position: number;
+    length: number;
+    rawMessage: string;
+    message: string;
+}
+```
+
+Check for `ParseError` specifically so you can distinguish a LaTeX syntax problem from an unexpected JavaScript error. See [error handling](/api/error-handling) for details on catching and escaping error messages safely.
+
+## `katex.version`
+
+The current KaTeX version string, matching the `version` field in `package.json`.
+
+```ts
+const version: string
+```
+
+```js
+console.log(katex.version); // e.g. "0.16.45"
+```
+
+This is useful for verifying that the loaded JavaScript and CSS files are from the same release. The CSS file exposes the version through the `.katex-version` class — see the [troubleshooting tips](/customization/fonts#troubleshooting) for a snippet that verifies the stylesheet version at runtime.
+
+## Persistent macros
+
+KaTeX's `\gdef` command defines a macro that persists across render calls — but only if you pass the same `macros` object to every call. Create one shared object outside the loop and pass it each time.
+
+<Note>
+  Do not create a fresh `macros` object for each call. A new object resets all macro state, so `\gdef` definitions will not carry over.
+</Note>
+
+```js
+const macros = {};
+for (let element of mathElements) {
+    katex.render(element.textContent, element, {
+        throwOnError: false,
+        macros
+    });
+}
+```
+
+Because `macros` is created once outside the loop, any `\gdef` macro defined in one element is available in all subsequent elements.
+
+### Security of persistent macros
+
+Persistent macros can redefine standard KaTeX commands and change rendering behavior globally. Only share a `macros` object across content from the same trusted source — for example, elements belonging to a single user's post. Do not share a `macros` object across content from different users.

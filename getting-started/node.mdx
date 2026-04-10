@@ -1,0 +1,163 @@
+---
+title: 'Install and use KaTeX with Node.js'
+description: 'Install KaTeX via npm or yarn, import with CommonJS or ESM, and render math server-side using renderToString for use in any Node.js environment.'
+---
+
+KaTeX runs in Node.js as well as the browser, making it straightforward to pre-render math expressions on the server and send plain HTML to the client. This is useful for static site generators, server-rendered frameworks, or any pipeline where you want to avoid shipping the KaTeX JavaScript bundle to end users. Install the package, import the module, call `renderToString`, and include the KaTeX stylesheet in your HTML output.
+
+## Installation
+
+<Steps>
+  <Step title="Install the package">
+    <CodeGroup>
+
+    ```bash npm
+    npm install katex
+    ```
+
+    ```bash yarn
+    yarn add katex
+    ```
+
+    </CodeGroup>
+
+    To install globally (for CLI use):
+
+    <CodeGroup>
+
+    ```bash npm
+    npm install -g katex
+    ```
+
+    ```bash yarn
+    yarn global add katex
+    ```
+
+    </CodeGroup>
+  </Step>
+  <Step title="Import KaTeX">
+    KaTeX is exported as both a CommonJS module and a conditional ECMAScript module. Use whichever matches your project's module system.
+
+    <Tabs>
+      <Tab title="CommonJS">
+        ```js
+        const katex = require('katex');
+        ```
+      </Tab>
+      <Tab title="ESM">
+        ```js
+        import katex from 'katex';
+        ```
+
+        <Note>
+          The ES module build uses ES6 syntax and features. It may need transpiling if you target older environments.
+        </Note>
+      </Tab>
+    </Tabs>
+  </Step>
+  <Step title="Render math">
+    Call `katex.renderToString` to produce an HTML string you can embed in a server response or template:
+
+    ```js
+    const html = katex.renderToString('c = \\pm\\sqrt{a^2 + b^2}', {
+        throwOnError: false,
+    });
+    // '<span class="katex">...</span>'
+    ```
+
+    The `throwOnError: false` option renders invalid expressions as red TeX source with the error as hover text, rather than throwing an exception.
+  </Step>
+  <Step title="Include the stylesheet on the client">
+    `renderToString` produces HTML that depends on KaTeX's CSS and fonts to display correctly. Link the stylesheet in any page that will render the output — you do not need to include `katex.js` on the client when rendering entirely server-side.
+
+    ```html
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.45/dist/katex.min.css" integrity="sha384-UA8juhPf75SzzAMA/4fo3yOU7sBJ0om7SCD2GHq0fZqZco6tr1UCV7nUbk9J90JM" crossorigin="anonymous">
+    ```
+
+    See [Add KaTeX to a browser project](/getting-started/browser) for self-hosting and font loading options.
+  </Step>
+</Steps>
+
+## Command-line interface
+
+When KaTeX is installed globally or locally via npm, it exposes a `katex` binary that reads LaTeX from stdin and writes rendered HTML to stdout.
+
+```bash
+# Using npx (no global install needed)
+echo "c = \pm\sqrt{a^2 + b^2}" | npx katex
+
+# Or using the local binary after npm install katex
+echo "c = \pm\sqrt{a^2 + b^2}" | ./node_modules/.bin/katex
+```
+
+### CLI flags
+
+The CLI accepts flags corresponding to most KaTeX rendering options:
+
+| Flag | Equivalent option | Description |
+|---|---|---|
+| `-d, --display-mode` | `displayMode: true` | Render in display mode |
+| `-F, --format <type>` | `output` | Output format: `htmlAndMathml`, `html`, or `mathml` |
+| `-t, --no-throw-on-error` | `throwOnError: false` | Render errors instead of throwing |
+| `-c, --error-color <color>` | `errorColor` | Color for rendered errors (without `#`) |
+| `-m, --macro <def>` | `macros` | Define a macro as `\foo:expansion` (repeatable) |
+| `-f, --macro-file <path>` | — | Read macro definitions from a file, one per line |
+| `-i, --input <path>` | — | Read LaTeX input from a file instead of stdin |
+| `-o, --output <path>` | — | Write HTML output to a file instead of stdout |
+| `-S, --strict` | `strict: true` | Enable strict LaTeX faithfulness mode |
+| `-T, --trust` | `trust: true` | Trust input, enabling all HTML commands |
+| `-s, --max-size <n>` | `maxSize` | Cap user-specified sizes to n ems |
+| `-e, --max-expand <n>` | `maxExpand` | Limit macro expansion count |
+| `--min-rule-thickness <size>` | `minRuleThickness` | Minimum thickness in ems for lines |
+| `-b, --color-is-text-color` | `colorIsTextColor: true` | Make `\color` behave like `\textcolor` |
+
+<Note>
+  To use the CLI from a local Git clone of the KaTeX repository, you must build the project first. See [Building from source](#building-from-source) below.
+</Note>
+
+## Building from source
+
+To build KaTeX yourself you need Git, Node.js 10 or later, and Yarn.
+
+Clone the repository and install dependencies:
+
+```bash
+git clone https://github.com/KaTeX/KaTeX.git
+cd KaTeX
+yarn
+yarn build
+```
+
+The build step transpiles the source and includes only the fonts needed for your target environments, as specified by your [Browserslist config](https://github.com/browserslist/browserslist#environment-variables). For example, to build for a kiosk running Chrome 68 with no transpilation and only WOFF2 fonts:
+
+```bash
+BROWSERSLIST="Chrome 68" yarn build
+```
+
+You can force-include or exclude specific font types using environment variables — set `USE_(FONT NAME)` to `"true"` or `"false"`.
+
+Once built, install the local package in another project:
+
+```bash
+yarn add /path/to/KaTeX
+# or using npm
+npm install /path/to/KaTeX
+```
+
+## Using the mhchem extension
+
+The [mhchem extension](https://github.com/KaTeX/KaTeX/tree/main/contrib/mhchem) adds chemical equation support by modifying the `katex` module in place. Require it after `katex` and before rendering:
+
+```js
+const katex = require('katex');
+require('katex/contrib/mhchem'); // modify katex module
+const html = katex.renderToString('\\ce{CO2 + C -> 2 C0}');
+```
+
+With ESM imports:
+
+```js
+import katex from 'katex';
+import 'katex/contrib/mhchem';
+const html = katex.renderToString('\\ce{CO2 + C -> 2 C0}');
+```

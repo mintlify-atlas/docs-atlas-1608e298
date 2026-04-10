@@ -1,0 +1,140 @@
+---
+title: 'Add KaTeX to a browser project'
+description: 'Load KaTeX in any browser project via CDN, self-hosted files, or a bundler like webpack or rollup. Supports global scripts, ES modules, and AMD.'
+---
+
+KaTeX works in all modern browsers — Chrome, Safari, Firefox, Opera, and Edge. The fastest way to get started is via CDN: add three tags to your HTML `<head>` and math renders immediately. If you need more control over versioning or want to ship everything from your own origin, you can self-host or bundle KaTeX with webpack or rollup instead.
+
+<Note>
+  KaTeX requires the HTML5 doctype (`<!DOCTYPE html>`). Without it, math may not render correctly.
+</Note>
+
+## Quickstart with CDN
+
+<Steps>
+  <Step title="Copy the starter template">
+    Paste this into your HTML file. The stylesheet, main script, and auto-render extension are all loaded from jsDelivr with subresource integrity hashes.
+
+    ```html
+    <!DOCTYPE html>
+    <!-- KaTeX requires the use of the HTML5 doctype. Without it, KaTeX may not render properly -->
+    <html>
+      <head>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.45/dist/katex.min.css" integrity="sha384-UA8juhPf75SzzAMA/4fo3yOU7sBJ0om7SCD2GHq0fZqZco6tr1UCV7nUbk9J90JM" crossorigin="anonymous">
+
+        <!-- The loading of KaTeX is deferred to speed up page rendering -->
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.45/dist/katex.min.js" integrity="sha384-Tt7wBxLKwSzFVRET4O4U9H6v8MNaQ/CjN2FMP4xFm0ErrFu6aNqoonRVW5W40iGI" crossorigin="anonymous"></script>
+
+        <!-- To automatically render math in text elements, include the auto-render extension: -->
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.45/dist/contrib/auto-render.min.js" integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz" crossorigin="anonymous"
+            onload="renderMathInElement(document.body);"></script>
+      </head>
+      ...
+    </html>
+    ```
+  </Step>
+  <Step title="Write math in your page">
+    Wrap inline math in `\(` ... `\)` and display math in `$$` ... `$$`. The auto-render extension scans the document on load and renders any delimited expressions it finds.
+  </Step>
+</Steps>
+
+## Loading approaches
+
+<Tabs>
+  <Tab title="CDN (global script)">
+    Loading via CDN is the simplest option. Including `katex.js` directly makes the `katex` object available as a global variable.
+
+    Use `defer` to let the page render before the script loads. After the `DOMContentLoaded` event fires, `katex` is ready to use.
+
+    ```html
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.45/dist/katex.min.css" integrity="sha384-UA8juhPf75SzzAMA/4fo3yOU7sBJ0om7SCD2GHq0fZqZco6tr1UCV7nUbk9J90JM" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.45/dist/katex.min.js" integrity="sha384-Tt7wBxLKwSzFVRET4O4U9H6v8MNaQ/CjN2FMP4xFm0ErrFu6aNqoonRVW5W40iGI" crossorigin="anonymous"></script>
+    ```
+
+    <Tip>
+      If KaTeX is not critical to initial page load, you can load it asynchronously by adding the `async` attribute to the `<script>` tag and using `rel="preload"` with an `onload` handler on the `<link>` tag.
+    </Tip>
+  </Tab>
+  <Tab title="Self-hosted">
+    Download a [KaTeX release](https://github.com/KaTeX/KaTeX/releases), then copy `katex.min.js`, `katex.min.css`, and the `fonts/` directory into your project. Reference them with local paths:
+
+    ```html
+    <link rel="stylesheet" href="/path/to/katex.min.css">
+    <script defer src="/path/to/katex.min.js"></script>
+    ```
+
+    You can also build from source — see [Install and use KaTeX with Node.js](/getting-started/node) for build instructions.
+  </Tab>
+  <Tab title="Bundler (webpack / rollup)">
+    Install KaTeX via npm or yarn, then import it in your JavaScript entry point. You must also bundle or manually include `katex.css`.
+
+    ```js
+    import katex from 'katex';
+    import 'katex/dist/katex.min.css';
+    ```
+
+    Bundlers like [webpack](https://webpack.js.org/) and [rollup.js](https://rollupjs.org/) will tree-shake and process the package automatically. See [Install and use KaTeX with Node.js](/getting-started/node) for installation details.
+  </Tab>
+</Tabs>
+
+## Module loaders
+
+If your page uses a module loader rather than a plain script tag, KaTeX supports both AMD and native ES modules.
+
+<CodeGroup>
+
+```html ECMAScript module
+<script type="module">
+    import katex from 'https://cdn.jsdelivr.net/npm/katex@0.16.45/dist/katex.mjs';
+    // use katex here
+</script>
+<script nomodule defer src="https://cdn.jsdelivr.net/npm/katex@0.16.45/dist/katex.js" integrity="sha384-SReR3XDzHJ+xHgprjPZ5oBp+3gHv4arv/iWnz2PGnkUH8lAYzPIIxY0C+I6F2G/o" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.45/dist/katex.css" integrity="sha384-DLNWBifkkOES5azVMtIZ7RYukF2HBwDMBcPyDl6VnXTdJKlv5aO1s6mnOLE0QUyP" crossorigin="anonymous">
+```
+
+```html AMD
+<script type="text/javascript">
+    require([
+        "https://cdn.jsdelivr.net/npm/katex@0.16.45/dist/katex.js",
+    ], katex => {
+        // use katex here
+    });
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.45/dist/katex.css" integrity="sha384-DLNWBifkkOES5azVMtIZ7RYukF2HBwDMBcPyDl6VnXTdJKlv5aO1s6mnOLE0QUyP" crossorigin="anonymous">
+```
+
+</CodeGroup>
+
+<Note>
+  Add the `nomodule` attribute to the fallback `<script>` tag so older browsers that don't support ES modules will load the global bundle instead.
+</Note>
+
+## Font loading options
+
+KaTeX ships its own fonts and defaults to `font-display: block` to prevent a Flash of Invisible Text (FOIT). If you prefer to show fallback text while fonts load (Flash of Unstyled Text, FOUT), use the swap stylesheet instead:
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.45/dist/katex-swap.min.css" integrity="sha384-4oq/auzzmx0i9ZQW815S9u/s+w/VYRSz/0auctaq99qhFt2YKlaMiLdXBaODJHxZ" crossorigin="anonymous">
+```
+
+To prevent both FOUT and FOIT entirely, prefetch KaTeX fonts using the Web Font Loader:
+
+```html
+<script>
+  window.WebFontConfig = {
+    custom: {
+      families: ['KaTeX_AMS', 'KaTeX_Caligraphic:n4,n7', 'KaTeX_Fraktur:n4,n7',
+        'KaTeX_Main:n4,n7,i4,i7', 'KaTeX_Math:i4,i7', 'KaTeX_Script',
+        'KaTeX_SansSerif:n4,n7,i4', 'KaTeX_Size1', 'KaTeX_Size2', 'KaTeX_Size3',
+        'KaTeX_Size4', 'KaTeX_Typewriter'],
+    },
+  };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/webfontloader@1.6.28/webfontloader.js" integrity="sha256-4O4pS1SH31ZqrSO2A/2QJTVjTPqVe+jnYgOWUVr7EEc=" crossorigin="anonymous"></script>
+```
+
+Alternatively, use `<link rel="preload">` in your `<head>` for each WOFF2 font file you want the browser to fetch early:
+
+```html
+<link rel="preload" href="/fonts/KaTeX_Main-Regular.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+```

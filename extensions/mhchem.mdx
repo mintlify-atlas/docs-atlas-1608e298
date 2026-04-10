@@ -1,0 +1,96 @@
+---
+title: "mhchem extension for chemical equations"
+description: "Add chemical equation support to KaTeX with the mhchem extension. Use the \\ce{} and \\pu{} commands for chemical formulas, reactions, and physical units."
+---
+
+The mhchem extension adds the `\ce` and `\pu` commands to KaTeX, bringing support for chemical equations and physical unit expressions. It is a separate script from KaTeX core and must be loaded alongside it. When used with the [auto-render extension](/extensions/auto-render), load mhchem *after* KaTeX core and *before* auto-render so that the commands are available when the page is scanned for math.
+
+## Installation
+
+<CodeGroup>
+
+```html CDN
+<!-- 1. KaTeX stylesheet -->
+<link rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/katex@0.16.45/dist/katex.min.css"
+  integrity="sha384-UA8juhPf75SzzAMA/4fo3yOU7sBJ0om7SCD2GHq0fZqZco6tr1UCV7nUbk9J90JM"
+  crossorigin="anonymous">
+
+<!-- 2. KaTeX core -->
+<script defer
+  src="https://cdn.jsdelivr.net/npm/katex@0.16.45/dist/katex.min.js"
+  integrity="sha384-Tt7wBxLKwSzFVRET4O4U9H6v8MNaQ/CjN2FMP4xFm0ErrFu6aNqoonRVW5W40iGI"
+  crossorigin="anonymous"></script>
+
+<!-- 3. mhchem — after KaTeX, before auto-render -->
+<script defer
+  src="https://cdn.jsdelivr.net/npm/katex@0.16.45/dist/contrib/mhchem.min.js"
+  integrity="sha384-fB8BH//9nBzROkMUsu/Dr35jWHIbnKesUo9rW0hfEgw8mZGnkAyBAjKX9F98OVuo"
+  crossorigin="anonymous"></script>
+```
+
+```bash npm
+npm install katex
+```
+
+</CodeGroup>
+
+<Note>
+  If you remove the `defer` attribute from the mhchem `<script>` tag, you must also remove `defer` from the KaTeX core script tag so that execution order is preserved.
+</Note>
+
+## Browser usage
+
+After loading the extension via CDN, `\ce` and `\pu` are available in all KaTeX calls on the page — including `katex.render`, `katex.renderToString`, and the auto-render extension:
+
+```html
+<span id="equation"></span>
+
+<script>
+  katex.render("\\ce{H2O}", document.getElementById("equation"));
+</script>
+```
+
+With the auto-render extension scanning the page, write `\ce{}` inline in your text and it will be rendered automatically when `renderMathInElement` runs.
+
+## Node.js usage
+
+Require the extension before calling any KaTeX render function. Importing the module registers the `\ce` and `\pu` commands on the global KaTeX instance:
+
+```js
+const katex = require('katex');
+require('katex/contrib/mhchem');
+
+const html = katex.renderToString('\\ce{SO4^2- + Ba^2+ -> BaSO4 v}');
+console.log(html);
+```
+
+With ES modules:
+
+```js
+import katex from 'katex';
+import 'katex/contrib/mhchem';
+
+const html = katex.renderToString('\\ce{SO4^2- + Ba^2+ -> BaSO4 v}');
+```
+
+## Syntax
+
+The `\ce{}` command accepts the full mhchem chemical equation syntax. See the [mhchem manual](https://mhchem.github.io/MathJax-mhchem/) for a complete reference with live examples. A few representative patterns:
+
+| Input | Renders |
+|---|---|
+| `\ce{H2O}` | Water |
+| `\ce{SO4^2-}` | Sulfate ion |
+| `\ce{H+ + OH- -> H2O}` | Acid-base reaction |
+| `\ce{SO4^2- + Ba^2+ -> BaSO4 v}` | Precipitation with precipitate arrow |
+| `\ce{A -> B}` | Forward reaction |
+| `\ce{A <=> B}` | Equilibrium |
+
+<Note>
+  Older versions of `mhchem.sty` used `\cf` for chemical formulas, but `\cf` has been deprecated in favour of `\ce`. This extension supports `\ce` only. If you need backward compatibility, define a macro mapping `\cf` to `\ce`.
+</Note>
+
+## Browser support
+
+The mhchem extension has been tested on Chrome, Firefox, Opera, and Edge.

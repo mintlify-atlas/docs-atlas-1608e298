@@ -1,0 +1,97 @@
+{
+  "projectType": "sdk-library",
+  "projectName": "KaTeX",
+  "projectDescription": "A fast, self-contained JavaScript library for rendering TeX math expressions in the browser and on the server.",
+  "theme": "palm",
+  "primaryColor": "#3d5a80",
+  "lightColor": "#e0eaf4",
+  "darkColor": "#1a2d42",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "getting-started/browser",
+              "getting-started/node"
+            ]
+          },
+          {
+            "group": "API & Configuration",
+            "pages": [
+              "api/api",
+              "api/options",
+              "api/error-handling",
+              "api/security"
+            ]
+          },
+          {
+            "group": "Extensions",
+            "pages": [
+              "extensions/auto-render",
+              "extensions/mhchem",
+              "extensions/copy-tex",
+              "extensions/accessibility"
+            ]
+          },
+          {
+            "group": "Customization",
+            "pages": [
+              "customization/fonts",
+              "customization/libs"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Reference",
+        "groups": [
+          {
+            "group": "LaTeX Support",
+            "pages": [
+              "reference/supported",
+              "reference/support-table"
+            ]
+          },
+          {
+            "group": "Migration",
+            "pages": [
+              "reference/migration"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Synchronous rendering — no page reflow required",
+    "Server-side rendering with identical output in any environment",
+    "Zero dependencies — self-contained and easy to bundle",
+    "TeX-quality layout based on Donald Knuth's TeX typesetting system",
+    "HTML + MathML dual output for accessibility",
+    "Broad LaTeX and LaTeX package support",
+    "Auto-render extension for automatic math detection in text",
+    "Custom macro support with persistent macros across render calls"
+  ],
+  "publicApiSurface": [
+    "katex.render(expression, element, options)",
+    "katex.renderToString(expression, options)",
+    "katex.ParseError",
+    "katex.version",
+    "KatexOptions.displayMode",
+    "KatexOptions.output",
+    "KatexOptions.throwOnError",
+    "KatexOptions.macros",
+    "KatexOptions.trust",
+    "KatexOptions.strict",
+    "KatexOptions.maxSize",
+    "KatexOptions.maxExpand",
+    "renderMathInElement(elem, options) [auto-render]",
+    "katex/contrib/mhchem",
+    "katex/contrib/copy-tex",
+    "katex/contrib/render-a11y-string"
+  ]
+}

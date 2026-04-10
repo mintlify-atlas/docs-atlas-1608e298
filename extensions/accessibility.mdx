@@ -1,0 +1,139 @@
+---
+title: "Accessibility and screen reader support in KaTeX"
+description: "KaTeX outputs MathML by default for screen reader compatibility, and the render-a11y-string extension generates human-readable descriptions of math expressions."
+---
+
+KaTeX ships with built-in accessibility support through MathML output, and provides the `render-a11y-string` contrib extension for generating human-readable text descriptions of math expressions. Together, these make KaTeX-rendered math consumable by screen readers and assistive technologies without any extra configuration in most cases.
+
+## Built-in MathML output
+
+By default, KaTeX renders both an HTML representation (for visual layout) and a MathML representation (for assistive technology). This dual output is controlled by the `output` option:
+
+<Note>
+  The default `output` value is `"htmlAndMathml"`. Most users do not need to change it — screen readers that understand MathML will automatically pick up the MathML tree KaTeX includes alongside every rendered expression.
+</Note>
+
+```js
+// Default: HTML for layout + MathML for accessibility
+katex.render("c = \\pm\\sqrt{a^2 + b^2}", element, {
+  output: "htmlAndMathml"  // this is the default
+});
+
+// MathML only — no visual HTML output
+katex.render("c = \\pm\\sqrt{a^2 + b^2}", element, {
+  output: "mathml"
+});
+
+// HTML only — disables MathML accessibility output
+katex.render("c = \\pm\\sqrt{a^2 + b^2}", element, {
+  output: "html"
+});
+```
+
+Use `output: "html"` only when you have a specific reason to omit MathML, such as rendering into an environment that will handle accessibility another way.
+
+## render-a11y-string extension
+
+The `render-a11y-string` contrib extension converts a LaTeX expression into a human-readable string designed for screen readers. Rather than producing rendered HTML, it returns a plain text description with commas added to improve how the string sounds when spoken aloud.
+
+For example:
+
+```
+renderA11yString("\\frac{1}{2}")
+// → "start fraction, 1, divided by, 2, end fraction"
+
+renderA11yString("f(x) = x^2")
+// → "f, left parenthesis, x, right parenthesis, equals, x, squared"
+```
+
+### Installation
+
+<CodeGroup>
+
+```bash npm
+npm install katex
+```
+
+```html CDN (ESM)
+<script type="module">
+  import renderA11yString from
+    "https://cdn.jsdelivr.net/npm/katex@0.16.45/dist/contrib/render-a11y-string.mjs";
+</script>
+```
+
+</CodeGroup>
+
+### Usage
+
+<Tabs>
+  <Tab title="Browser (ESM)">
+    ```js
+    import renderA11yString from 'katex/contrib/render-a11y-string';
+
+    const description = renderA11yString('\\frac{1}{2}');
+    // → "start fraction, 1, divided by, 2, end fraction"
+
+    // Attach as an aria-label on a rendered element
+    const el = document.getElementById('formula');
+    katex.render('\\frac{1}{2}', el);
+    el.setAttribute('aria-label', renderA11yString('\\frac{1}{2}'));
+    ```
+  </Tab>
+  <Tab title="Node.js">
+    ```js
+    const katex = require('katex');
+    const renderA11yString = require('katex/contrib/render-a11y-string').default;
+
+    const description = renderA11yString('\\frac{1}{2}');
+    console.log(description);
+    // → "start fraction, 1, divided by, 2, end fraction"
+    ```
+  </Tab>
+</Tabs>
+
+### API
+
+```ts
+function renderA11yString(text: string, settings?: SettingsOptions): string
+```
+
+`text` is the LaTeX expression to describe. `settings` accepts the same options as `katex.render` and is optional.
+
+The function returns a comma-separated string. Commas are intentional — they improve pacing when the string is read by a screen reader.
+
+### How it translates expressions
+
+The extension maps LaTeX constructs to spoken phrases. A selection of the translations it applies:
+
+| LaTeX | Spoken output |
+|---|---|
+| `\frac{a}{b}` | `start fraction, a, divided by, b, end fraction` |
+| `\sqrt{x}` | `square root of, x, end square root` |
+| `x^2` | `x, squared` |
+| `x^3` | `x, cubed` |
+| `x_n` | `x, start subscript, n, end subscript` |
+| `\sum` | `sum` |
+| `\int` | `integral` |
+| `\infty` | `infinity` |
+| `\alpha` | `alpha` |
+| `\overline{x}` | `start overline, x, end overline` |
+| `\cancel{x}` | `start cancel, x, end cancel` |
+
+<Warning>
+  Some constructs are not yet fully implemented. `array`, `environment`, `xArrow`, `tag`, `url`, `href`, and a few others will throw an error if passed to `renderA11yString`. Use a `try/catch` if your content may include these constructs.
+</Warning>
+
+### Combining with `aria-label`
+
+A common pattern is to render math visually with KaTeX and attach the accessibility string as an `aria-label` so that screen readers announce the description instead of attempting to interpret the rendered HTML:
+
+```js
+import katex from 'katex';
+import renderA11yString from 'katex/contrib/render-a11y-string';
+
+function renderMathAccessible(latex, element) {
+  katex.render(latex, element, { output: 'htmlAndMathml' });
+  element.setAttribute('aria-label', renderA11yString(latex));
+  element.setAttribute('role', 'math');
+}
+```

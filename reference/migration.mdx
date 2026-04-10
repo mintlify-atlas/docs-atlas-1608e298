@@ -1,0 +1,169 @@
+---
+title: "KaTeX migration guide"
+description: "A version-by-version guide to breaking changes in KaTeX and the steps required to update your LaTeX source and JavaScript integration code."
+---
+
+Each KaTeX release occasionally introduces breaking changes to LaTeX behavior, macro handling, or the JavaScript module API. This guide documents every breaking change by version and explains exactly what to update. Work through the sections that apply to the versions you are crossing.
+
+<AccordionGroup>
+
+<Accordion title="v0.15.0 — \relax behavior change">
+
+<Warning>
+`\relax` is now implemented as a full function that **stops expansion and parsing**. Any LaTeX that relied on `\relax` being silently ignored in mid-expression will produce different output.
+</Warning>
+
+### What changed
+
+Previously `\relax` had minimal effect and was often used as a harmless token separator. It is now a first-class function that terminates the current expansion context. The practical impact is that expressions using `\relax` to separate a command from its following tokens will no longer parse as intended.
+
+### Example
+
+```latex
+% Before v0.15.0 — worked, produced \kern 2em
+\kern2\relax em
+
+% In v0.15.0+ — \relax stops parsing; the trailing "em" is not consumed
+% as the unit, so this no longer works as expected
+\kern2\relax em
+```
+
+### Fix
+
+Remove `\relax` where it was used purely as a separator, or restructure the expression so that units and arguments are unambiguous without it:
+
+```latex
+% Explicit bracing avoids any ambiguity
+\kern{2em}
+```
+
+</Accordion>
+
+<Accordion title="v0.14.0 — Module loader and import path changes">
+
+<Warning>
+Module loaders that support **conditional exports** (Node.js 12+ with `exports` field, bundlers such as webpack 5 and Rollup) will now import the ECMAScript module when you write `import katex from 'katex'`. If your build toolchain does not support conditional exports it will continue to receive the CommonJS bundle.
+</Warning>
+
+### What changed
+
+KaTeX 0.14.0 added a `package.json` `exports` field, enabling module-format-aware imports. At the same time, the recommended import paths for contrib extensions were simplified — the `dist/` prefix and explicit `.js`/`.mjs` extension are no longer needed.
+
+### Updated import paths
+
+<Tabs>
+  <Tab title="Before v0.14.0">
+    ```js
+    // CommonJS contrib extension
+    require('katex/dist/contrib/auto-render.js');
+
+    // ESM main bundle (explicit path required)
+    import katex from 'katex/dist/katex.mjs';
+
+    // ESM contrib extension
+    import 'katex/dist/contrib/auto-render.mjs';
+    ```
+  </Tab>
+  <Tab title="v0.14.0+">
+    ```js
+    // CommonJS contrib extension
+    require('katex/contrib/auto-render');
+
+    // ESM main bundle (resolved automatically)
+    import katex from 'katex';
+
+    // ESM contrib extension
+    import 'katex/contrib/auto-render';
+    ```
+  </Tab>
+</Tabs>
+
+The pattern applies to all contrib extensions (`auto-render`, `copy-tex`, `mathtex-script-type`, `mhchem`, `render-a11y-string`):
+
+| Before | After |
+|---|---|
+| `require('katex/dist/contrib/[name].js')` | `require('katex/contrib/[name]')` |
+| `import katex from 'katex/dist/katex.mjs'` | `import katex from 'katex'` |
+| `import 'katex/dist/contrib/[name].mjs'` | `import 'katex/contrib/[name]'` |
+
+</Accordion>
+
+<Accordion title="v0.13.0 — Macro arguments, \def syntax, \newline/\cr, and \cfrac/\color restrictions">
+
+Several LaTeX parsing behaviors were tightened in v0.13.0 to more closely match standard TeX semantics.
+
+### Macro arguments are no longer pre-expanded
+
+<Warning>
+Tokens inside macro arguments are **not expanded** before being passed to the macro. This is a correctness fix that aligns KaTeX with TeX, but it changes visible output for macros that previously relied on expansion.
+</Warning>
+
+```latex
+% \foo defined as 12
+\def\foo{12}
+
+% Before v0.13.0: \foo expanded before \frac saw it
+% Result: \frac{1}{2}12  (i.e., ½ followed by 12)
+\frac\foo\foo
+
+% In v0.13.0+: \frac receives \foo as its argument, then expands it
+% Result: \frac{12}{12}  (i.e., 12/12 = 1)
+\frac\foo\foo
+```
+
+To force expansion before the argument is consumed, use `\expandafter`:
+
+```latex
+\expandafter\frac\foo\foo
+```
+
+### `\def` syntax is stricter
+
+<Warning>
+`\def` no longer accepts a control sequence enclosed in braces, and no longer accepts replacement text that is not enclosed in braces.
+</Warning>
+
+```latex
+% Before v0.13.0— accepted
+\def{\foo}{}
+\def\foo1
+
+% In v0.13.0+ — both are errors; use these forms instead
+\def\foo{}
+\def\foo{1}
+```
+
+### `\newline` and `\cr` no longer accept a size argument
+
+<Warning>
+The optional size argument to `\newline` and `\cr` has been removed. Use `\\` to specify vertical spacing.
+</Warning>
+
+```latex
+% Before v0.13.0
+\newline[1em]
+\cr[1em]
+
+% In v0.13.0+
+\\[1em]
+```
+
+### `\cfrac`, `\color`, `\textcolor`, `\colorbox`, `\fcolorbox` cannot be bare arguments
+
+<Warning>
+These commands are no longer accepted as unbraced arguments to primitive commands like `\sqrt` (without its optional argument) or super/subscript expressions.
+</Warning>
+
+```latex
+% Before v0.13.0
+\sqrt\textcolor{red}{x}
+x^\color{blue} y
+
+% In v0.13.0+ — wrap the command in braces
+\sqrt{\textcolor{red}{x}}
+x^{\color{blue} y}
+```
+
+</Accordion>
+
+</AccordionGroup>

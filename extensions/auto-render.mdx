@@ -1,0 +1,183 @@
+---
+title: "Auto-render extension for KaTeX"
+description: "Automatically find and render all LaTeX math expressions on a page by scanning text nodes for configurable delimiters with renderMathInElement."
+---
+
+The auto-render extension scans all text nodes inside a given DOM element, finds math expressions surrounded by your chosen delimiters, and renders them in place using KaTeX. It handles both inline and display math, skips tags like `<pre>` and `<code>` by default, and accepts the same options as `katex.render` alongside its own configuration keys.
+
+## Setup
+
+<Steps>
+  <Step title="Include KaTeX">
+    Add the KaTeX stylesheet and core script to your page. The auto-render extension depends on KaTeX being loaded first.
+
+    ```html
+    <link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.45/dist/katex.min.css"
+      integrity="sha384-UA8juhPf75SzzAMA/4fo3yOU7sBJ0om7SCD2GHq0fZqZco6tr1UCV7nUbk9J90JM"
+      crossorigin="anonymous">
+    <script defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.45/dist/katex.min.js"
+      integrity="sha384-Tt7wBxLKwSzFVRET4O4U9H6v8MNaQ/CjN2FMP4xFm0ErrFu6aNqoonRVW5W40iGI"
+      crossorigin="anonymous"></script>
+    ```
+  </Step>
+  <Step title="Include the auto-render extension">
+    Add the auto-render script after the KaTeX script. Use either `onload` for the simplest setup or listen for `DOMContentLoaded` to pass custom options.
+
+    <CodeGroup>
+
+    ```html onload (simple)
+    <script defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.45/dist/contrib/auto-render.min.js"
+      integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz"
+      crossorigin="anonymous"
+      onload="renderMathInElement(document.body);"></script>
+    ```
+
+    ```html DOMContentLoaded (with options)
+    <script defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.45/dist/contrib/auto-render.min.js"
+      integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz"
+      crossorigin="anonymous"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", function() {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false},
+            {left: '\\[', right: '\\]', display: true}
+          ],
+          throwOnError: false
+        });
+      });
+    </script>
+    ```
+
+    </CodeGroup>
+
+    The `defer` attribute on the auto-render script means it executes only after the page has loaded. The `onload` callback fires once the auto-render script itself is ready.
+  </Step>
+  <Step title="Or use the ESM module">
+    Import `renderMathInElement` as an ES module if your project uses native modules:
+
+    ```html
+    <link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.45/dist/katex.min.css"
+      integrity="sha384-UA8juhPf75SzzAMA/4fo3yOU7sBJ0om7SCD2GHq0fZqZco6tr1UCV7nUbk9J90JM"
+      crossorigin="anonymous">
+    <script type="module">
+      import renderMathInElement from "https://cdn.jsdelivr.net/npm/katex@0.16.45/dist/contrib/auto-render.mjs";
+      renderMathInElement(document.body);
+    </script>
+    ```
+
+    <Tip>
+      Use the `nomodule` attribute on a fallback `<script>` tag to support browsers that do not handle ES modules.
+    </Tip>
+  </Step>
+</Steps>
+
+## npm / bundler usage
+
+If you install KaTeX via npm, import the extension from `katex/contrib/auto-render`:
+
+```js
+import renderMathInElement from 'katex/contrib/auto-render';
+import 'katex/dist/katex.min.css';
+
+renderMathInElement(document.body, {
+  delimiters: [
+    {left: '$$', right: '$$', display: true},
+    {left: '$', right: '$', display: false},
+    {left: '\\(', right: '\\)', display: false},
+    {left: '\\[', right: '\\]', display: true}
+  ],
+  throwOnError: false,
+});
+```
+
+## API
+
+The extension exposes a single function:
+
+```js
+renderMathInElement(elem, options)
+```
+
+`elem` is an HTML DOM element. The function recursively searches all text nodes inside that element and renders any math it finds.
+
+`options` is an optional object. It accepts all [KaTeX render options](/api/options) plus the five auto-render-specific keys below.
+
+### Options
+
+<ParamField path="delimiters" type="array">
+  A list of delimiter objects defining which delimiters mark math expressions, processed in order. Each object has three keys:
+
+  - `left` — the opening delimiter string
+  - `right` — the closing delimiter string
+  - `display` — `true` for display mode, `false` for inline mode
+
+  The default value is:
+
+  ```js
+  [
+    {left: "$$",            right: "$$",            display: true},
+    {left: "\\(",           right: "\\)",           display: false},
+    {left: "\\begin{equation}", right: "\\end{equation}", display: true},
+    {left: "\\begin{align}",    right: "\\end{align}",    display: true},
+    {left: "\\begin{alignat}",  right: "\\end{alignat}",  display: true},
+    {left: "\\begin{gather}",   right: "\\end{gather}",   display: true},
+    {left: "\\begin{CD}",       right: "\\end{CD}",       display: true},
+    {left: "\\[",           right: "\\]",           display: true}
+  ]
+  ```
+
+  **Adding `$...$` inline math support**
+
+  The `$` rule must appear *after* `$$` in the list. Because rules are processed in order, placing `$` first would match `$$` as an empty math expression:
+
+  ```js
+  delimiters: [
+    {left: '$$', right: '$$', display: true},
+    {left: '$',  right: '$',  display: false},
+    {left: '\\(', right: '\\)', display: false},
+    {left: '\\[', right: '\\]', display: true}
+  ]
+  ```
+</ParamField>
+
+<ParamField path="ignoredTags" type="string[]" default='["script","noscript","style","textarea","pre","code","option"]'>
+  A list of DOM tag names to skip entirely when recursing through the element tree. The extension will not search for math inside these tags.
+</ParamField>
+
+<ParamField path="ignoredClasses" type="string[]">
+  A list of CSS class names. Any element carrying one of these classes is skipped during the search. Not set by default.
+</ParamField>
+
+<ParamField path="errorCallback" type="function">
+  A callback invoked when a critical rendering error occurs. Receives a message string and an error stack. Defaults to `console.error`.
+
+  ```js
+  errorCallback: (message, error) => {
+    console.warn('KaTeX error:', message, error);
+  }
+  ```
+</ParamField>
+
+<ParamField path="preProcess" type="function">
+  A callback with signature `(math: string) => string` that transforms each math expression string before it is passed to KaTeX. Use this to normalise input or strip custom markup.
+
+  ```js
+  preProcess: (math) => math.trim()
+  ```
+</ParamField>
+
+### Inherited KaTeX options
+
+Any option accepted by `katex.render` can also be passed here — for example `throwOnError`, `macros`, `trust`, and `strict`. The `displayMode` option is ignored; display mode is determined by the `display` key of the matching delimiter entry instead.
+
+<Note>
+  The same `options.macros` object is reused across all `katex.render` calls made during a single `renderMathInElement` invocation. This means consecutive equations can accumulate shared macros via `\gdef`.
+</Note>

@@ -1,0 +1,88 @@
+---
+title: "KaTeX LaTeX command support table"
+description: "An alphabetical listing of all LaTeX commands with their KaTeX support status, rendered output, and usage notes for version 0.16.x."
+---
+
+The support table is a comprehensive alphabetical reference covering every LaTeX symbol and function that KaTeX has been asked about — both commands that KaTeX supports and commands it does not. Each entry shows the command name, an example of its rendered output, and a source snippet or contextual note. This page covers KaTeX **0.16.x**.
+
+<Tip>
+Looking for commands grouped by purpose? The [supported functions](/reference/supported) page organizes the same material into categories — Accents, Delimiters, Environments, Operators, Relations, and more — and is often faster to browse when you know what kind of symbol you need.
+</Tip>
+
+If you know the shape of a character but not its name, [Detexify](https://detexify.kirelabs.org/classify.html) can identify it from a hand-drawn sketch.
+
+## How the table is structured
+
+The table is divided into sections by the first character of the command name: a **Symbols** section for non-letter commands, followed by **A** through **Z**. Within each section, entries are sorted alphabetically.
+
+Each row has three columns:
+
+| Column | Description |
+|---|---|
+| **Symbol/Function** | The command name as typed in LaTeX source |
+| **Rendered** | A rendered example of the command in context |
+| **Source or Comment** | A minimal LaTeX snippet demonstrating usage, a link to a related issue, or a note explaining the limitation |
+
+Unsupported commands display **Not supported** (in red in the original HTML rendering) with an optional note pointing to a GitHub issue or an alternative.
+
+## Reading the entries
+
+Commands that take arguments are shown with representative arguments. Environment names appear in curly braces, e.g. `{align}` or `{bmatrix}`. Synonymous commands are listed separately so that every known alias has its own row.
+
+For example, from the **Symbols** section:
+
+| Symbol/Function | Rendered | Source or Comment |
+|---|---|---|
+| `\!` | `n!` | `n!` |
+| `\\` | matrix row break | `\begin{matrix} a & b \\ c & d \end{matrix}` |
+| `%` | (comment, no output) | `%this is a comment` |
+| `\,` | thin space | `a\,\,{b}` |
+| `\:` | medium space | `a\:\:{b}` |
+
+From the **A** section:
+
+| Symbol/Function | Rendered | Source or Comment |
+|---|---|---|
+| `\above` | fraction | `{a \above{2pt} b+1}` |
+| `\abovewithdelims` | Not supported | — |
+| `\acute` | accent | `\acute e` |
+| `{align}` | multi-line alignment | `\begin{align} a&=b+c \\ d+e&=f \end{align}` |
+| `{align*}` | unnumbered alignment | `\begin{align*} … \end{align*}` |
+| `\alpha` | α | — |
+| `{array}` | table/matrix | `\begin{array}{cc} a & b \\ c & d \end{array}` |
+| `\arraystretch` | row spacing | `\def\arraystretch{1.5}\begin{array}{cc}…\end{array}` |
+| `\Arrowvert` | Not supported | see `\Vert` |
+| `\atop` | fraction without bar | `{a \atop b}` |
+
+From the **B** section:
+
+| Symbol/Function | Rendered | Source or Comment |
+|---|---|---|
+| `\backepsilon` | ∍ | — |
+| `\bar` | overline accent | `\bar{y}` |
+| `\Bbb` | blackboard bold | `\Bbb{ABC}` — supports A–Z and k |
+| `\bcancel` | diagonal cancel | `\bcancel{5}` |
+| `{bmatrix}` | bracket matrix | `\begin{bmatrix} a & b \\ c & d \end{bmatrix}` |
+| `{bmatrix*}` | bracket matrix (aligned cols) | `\begin{bmatrix*}[r] 0 & -1 \\ -1 & 0 \end{bmatrix*}` |
+| `\bmod` | binary mod | `a \bmod b` |
+| `\boldsymbol` | bold math symbol | `\boldsymbol{AaBb}` |
+| `\boxed` | framed expression | `\boxed{ab}` |
+| `\bra` | ket notation | `\bra{\psi}` |
+| `\braket` | bra-ket inner product | `\braket{\phi\|\psi}` |
+
+## Finding unsupported commands
+
+Unsupported entries are clearly marked. A note often points to a GitHub issue tracking future support or suggests an equivalent. For example:
+
+| Symbol/Function | Rendered | Source or Comment |
+|---|---|---|
+| `\abovewithdelims` | Not supported | — |
+| `\and` | Not supported | [Deprecated syntax](https://en.wikipedia.org/wiki/Help:Displaying_a_formula#Deprecated_syntax) |
+| `\ang` | Not supported | [Deprecated syntax](https://en.wikipedia.org/wiki/Help:Displaying_a_formula#Deprecated_syntax) |
+| `\bbox` | Not supported | — |
+| `\bigominus` | Not supported | [Issue #1222](https://github.com/KaTeX/KaTeX/issues/1222) |
+| `\bigsqcap` | Not supported | [Issue #1222](https://github.com/KaTeX/KaTeX/issues/1222) |
+
+## Version coverage
+
+The support table reflects the feature set of KaTeX **0.16.x** (currently 0.16.45). Commands added or changed in earlier versions may behave differently on older releases. Consult the [migration guide](/reference/migration) if you are upgrading from an older version and encounter unexpected behavior.
